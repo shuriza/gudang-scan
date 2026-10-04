@@ -103,4 +103,26 @@ class StockServiceTest extends TestCase
         $this->assertSame(-10, $movement->quantity);
         $this->assertSame(0, $product->fresh()->stock);
     }
+
+    public function test_produk_arsip_tidak_dapat_dimutasi(): void
+    {
+        $product = $this->product(10);
+        $product->forceFill(['archived_at' => now()])->save();
+
+        $this->expectException(StockException::class);
+
+        try {
+            app(StockService::class)->apply($product, StockMovement::TYPE_IN, 1);
+        } finally {
+            $this->assertSame(10, $product->fresh()->stock);
+            $this->assertSame(0, StockMovement::count());
+        }
+    }
+
+    public function test_jenis_mutasi_tidak_dikenal_ditolak(): void
+    {
+        $this->expectException(StockException::class);
+
+        app(StockService::class)->apply($this->product(10), 'transfer', 1);
+    }
 }

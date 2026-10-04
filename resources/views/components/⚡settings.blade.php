@@ -30,6 +30,16 @@ new class extends Component
 
     public $masterCsv = null;
 
+    /**
+     * Middleware route TIDAK ditegakkan pada request update Livewire (hanya
+     * Authenticate/Authorize yang persisten), jadi otorisasi admin harus
+     * dijalankan ulang di lifecycle komponen.
+     */
+    public function booted(): void
+    {
+        $this->authorize('manage-master');
+    }
+
     public function mount(): void
     {
         $this->warehouseName = AppSetting::query()->find('warehouse_name')?->value ?? '';

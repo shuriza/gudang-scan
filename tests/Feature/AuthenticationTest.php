@@ -73,6 +73,26 @@ class AuthenticationTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_operator_cannot_escalate_privileges_via_settings(): void
+    {
+        $operator = User::factory()->create();
+
+        Livewire::actingAs($operator)->test('settings')->assertForbidden();
+
+        $this->assertSame(User::ROLE_OPERATOR, $operator->fresh()->role);
+        $this->assertSame(0, User::query()->where('role', User::ROLE_ADMIN)->count());
+    }
+
+    public function test_operator_cannot_delete_operators_via_settings(): void
+    {
+        $operator = User::factory()->create();
+        $other = User::factory()->create();
+
+        Livewire::actingAs($operator)->test('settings')->assertForbidden();
+
+        $this->assertDatabaseHas('users', ['id' => $other->id]);
+    }
+
     public function test_admin_creates_operator_who_can_then_login(): void
     {
         $admin = User::factory()->admin()->create();
