@@ -20,7 +20,7 @@ class StockService
      * (stock_after - stock_before), sehingga arah mutasi terbaca dari
      * datanya sendiri tanpa perlu menafsirkan kolom `type`.
      *
-     * @param  'in'|'out'|'adjust'  $type
+     * @param  string  $type  Salah satu dari 'in', 'out', atau 'adjust' (divalidasi saat runtime).
      * @param  int  $quantity  Untuk in/out: jumlah positif. Untuk adjust: nilai stok akhir.
      */
     public function apply(Product $product, string $type, int $quantity, ?string $note = null): StockMovement

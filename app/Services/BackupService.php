@@ -115,7 +115,7 @@ class BackupService
     {
         $last = AppSetting::query()->find(self::LAST_AUTO_KEY)?->value;
 
-        if ($last !== null && now()->diffInHours(Carbon::parse($last)) < 24) {
+        if ($last !== null && Carbon::parse($last)->diffInHours(now(), true) < 24) {
             return null;
         }
 

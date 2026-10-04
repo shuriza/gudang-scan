@@ -5,7 +5,18 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property string $barcode
+ * @property string $name
+ * @property string $unit
+ * @property int|null $location_id
+ * @property int $stock
+ * @property int $min_stock
+ * @property Carbon|null $archived_at
+ */
 class Product extends Model
 {
     protected $fillable = [
@@ -18,11 +29,13 @@ class Product extends Model
         'archived_at' => 'datetime',
     ];
 
+    /** @return HasMany<StockMovement, $this> */
     public function movements(): HasMany
     {
         return $this->hasMany(StockMovement::class);
     }
 
+    /** @return BelongsTo<Location, $this> */
     public function location(): BelongsTo
     {
         return $this->belongsTo(Location::class);

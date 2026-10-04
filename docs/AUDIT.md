@@ -7,11 +7,12 @@ Tanggal: 2026-10-04. Cakupan: seluruh kode aplikasi (Laravel 13 + Livewire 4 + N
 | Tingkat | Jumlah | Status |
 |---------|--------|--------|
 | Kritis | 1 | Diperbaiki |
-| Tinggi | 0 | — |
-| Sedang | 1 | Diperbaiki (migrasi) |
-| Rendah | 3 | 1 diperbaiki, 2 dicatat |
+| Tinggi | 1 | Diperbaiki |
+| Sedang | 2 | Diperbaiki |
+| Rendah | 4 | 2 diperbaiki, 2 dicatat |
 
-Hasil akhir: `pint --test` lulus, **74 test / 225 assertion** lulus.
+Hasil akhir: `pint --test` lulus, PHPStan level 5 lulus, `composer audit` bersih,
+**76 test / 230 assertion** lulus.
 
 ## Temuan
 
@@ -31,25 +32,44 @@ aman karena memakai `authorize()` per aksi.
 Regression test: `test_operator_cannot_escalate_privileges_via_settings`,
 `test_operator_cannot_delete_operators_via_settings`.
 
-### 2. Sedang — Rollback migrasi `users` pada SQLite (DIPERBAIKI)
+### 2. Tinggi — Backup otomatis berhenti setelah sekali jalan (DIPERBAIKI)
+`autoBackupIfDue()` memakai `now()->diffInHours($last)` yang bernilai **negatif**
+di Carbon 3 (arah terbalik). Akibatnya `-72 < 24` bernilai true dan backup
+dianggap belum waktunya, sehingga backup otomatis hanya berjalan sekali lalu
+tidak pernah lagi. Diperbaiki memakai `Carbon::parse($last)->diffInHours(now(), true)`.
+
+Regression test: `AutoBackupTest` (berjalan lalu dilewati dalam 24 jam; berjalan
+lagi setelah dua hari).
+
+### 3. Sedang — Kerentanan dependency `league/commonmark` (DIPERBAIKI)
+`composer audit` melaporkan 2 advisory (1 high: quadratic-time DoS pada tabel
+GFM; 1 medium: bypass DisallowedRawHtml) pada versi 2.10.1. Diperbarui ke versi
+patched (2.10.3). `composer audit` kini bersih.
+
+### 4. Sedang — Rollback migrasi `users` pada SQLite (DIPERBAIKI)
 `dropColumn` yang dikombinasikan dengan index pada SQLite dapat meninggalkan
 tabel dalam kondisi rusak (`error in index users_role_index after drop
 column`). Index `role` dihapus dari migrasi; kolom `pin`/`role` kini aman
 di-rollback. Untuk instalasi lama yang terkena, tabel `users` perlu dibangun
 ulang (lihat riwayat perbaikan).
 
-### 3. Rendah — Impor CSV tidak menyimpan operator (DICATAT)
+### 5. Rendah — Anotasi tipe Eloquent (DIPERBAIKI)
+PHPStan level 5 menemukan 15 masalah, mayoritas properti/relasi Eloquent tanpa
+anotasi tipe. Ditambahkan `@property` pada model dan generic `@return` pada
+relasi. PHPStan kini 0 error. Ditambahkan `phpstan.neon` + langkah PHPStan di CI.
+
+### 6. Rendah — Impor CSV tidak menyimpan operator (DICATAT)
 `MasterDataService::import()` mengubah nama/satuan/min_stock produk tanpa
 jejak mutasi. Saat ini hanya field master (bukan stok) yang berubah untuk
 produk lama; stok berjalan tidak ditimpa. Bila kelak field stok ikut diimpor,
 tambahkan pencatatan mutasi bertanda operator.
 
-### 4. Rendah — `EnsureDatabaseSeeded` melakukan backup otomatis (DICATAT)
+### 7. Rendah — `EnsureDatabaseSeeded` melakukan backup otomatis (DICATAT)
 Backup otomatis berjalan pada request pertama (termasuk sebelum login). Ini
 disengaja (backup best-effort), namun berarti request tamu pun memicu I/O
 disk satu kali per 24 jam.
 
-### 5. Rendah — `APP_DEBUG=true` pada `.env` lokal (DICATAT)
+### 8. Rendah — `APP_DEBUG=true` pada `.env` lokal (DICATAT)
 `.env` tidak masuk repository dan tidak dikirim ke produksi. Checklist rilis
 (`docs/RELEASE.md`) sudah mewajibkan `APP_DEBUG=false` pada build release.
 
@@ -73,16 +93,15 @@ disk satu kali per 24 jam.
 
 ## Cakupan pengujian
 
-74 test, mencakup: mutasi stok (delta bertanda, stok negatif, produk arsip,
+76 test, mencakup: mutasi stok (delta bertanda, stok negatif, produk arsip,
 jenis tak dikenal), dokumen (posting atomik, pembatalan, kelola draft, HID),
 opname (per lokasi, item belum dihitung), alert (buat/selesai), autentikasi &
 otorisasi (login PIN, admin vs operator, eskalasi hak akses), audit trail,
-backup (checksum, integritas, daftar/hapus), master data (impor/ekspor),
-kartu stok, dan riwayat/filter.
+backup (checksum, integritas, daftar/hapus, otomatis berkala), master data
+(impor/ekspor), kartu stok, dan riwayat/filter.
 
 ## Rekomendasi lanjutan (opsional)
 
-- Aktifkan PHPStan/Larastan level 5+ di CI untuk menangkap regresi tipe.
-- Tambahkan test umur backup otomatis (`autoBackupIfDue`) dengan waktu yang
-  dimanipulasi.
+- Naikkan level PHPStan secara bertahap (6+) seiring bertambahnya anotasi.
+- Aktifkan `composer audit` di CI sebagai gerbang.
 - Bila field stok kelak ikut diimpor, catat mutasi bertanda operator.

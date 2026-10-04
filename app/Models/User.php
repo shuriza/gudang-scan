@@ -12,6 +12,13 @@ use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'password', 'pin', 'role'])]
 #[Hidden(['password', 'remember_token', 'pin'])]
+/**
+ * @property int $id
+ * @property string $name
+ * @property string|null $email
+ * @property string|null $pin
+ * @property string $role
+ */
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
