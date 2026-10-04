@@ -20,7 +20,7 @@ class AuthenticationTest extends TestCase
 
     public function test_login_page_renders_for_guest(): void
     {
-        $this->get('/login')->assertOk()->assertSee('PIN operator');
+        $this->get('/login')->assertOk()->assertSee('Pilih operator');
     }
 
     public function test_operator_can_login_with_valid_pin(): void
@@ -28,6 +28,7 @@ class AuthenticationTest extends TestCase
         $operator = User::factory()->withPin('4321')->create();
 
         Livewire::test('login')
+            ->call('selectOperator', $operator->id)
             ->set('pin', '4321')
             ->call('login')
             ->assertRedirect(route('dashboard'));
@@ -37,12 +38,13 @@ class AuthenticationTest extends TestCase
 
     public function test_login_rejects_unknown_pin(): void
     {
-        User::factory()->withPin('4321')->create();
+        $operator = User::factory()->withPin('4321')->create();
 
         Livewire::test('login')
+            ->call('selectOperator', $operator->id)
             ->set('pin', '0000')
             ->call('login')
-            ->assertSet('error', 'PIN tidak dikenali.');
+            ->assertSet('error', 'PIN salah.');
 
         $this->assertGuest();
     }
@@ -85,7 +87,10 @@ class AuthenticationTest extends TestCase
 
         $this->assertDatabaseHas('users', ['name' => 'Petugas Baru', 'role' => User::ROLE_OPERATOR]);
 
+        $created = User::where('name', 'Petugas Baru')->firstOrFail();
+
         Livewire::test('login')
+            ->call('selectOperator', $created->id)
             ->set('pin', '9876')
             ->call('login')
             ->assertRedirect(route('dashboard'));

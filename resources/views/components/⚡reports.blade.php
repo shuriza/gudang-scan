@@ -2,13 +2,23 @@
 
 use App\Models\Product;
 use App\Models\StockMovement;
+use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 new class extends Component
 {
     public string $dateFrom = '';
+
     public string $dateTo = '';
+
+    public ?int $cardProductId = null;
+
+    public function mount(): void
+    {
+        $this->dateFrom = now()->startOfMonth()->toDateString();
+        $this->dateTo = now()->toDateString();
+    }
 
     public function export(): StreamedResponse
     {
@@ -45,6 +55,45 @@ new class extends Component
         }, 'laporan-mutasi.csv');
     }
 
+    /** Kartu stok satu produk: stok awal, mutasi rentang, stok akhir. */
+    #[Computed]
+    public function stockCard(): ?array
+    {
+        if ($this->cardProductId === null) {
+            return null;
+        }
+
+        $product = Product::with('location')->find($this->cardProductId);
+
+        if (! $product) {
+            return null;
+        }
+
+        $beforeRange = StockMovement::query()->where('product_id', $product->id);
+
+        if ($this->dateFrom !== '') {
+            $beforeRange->whereDate('created_at', '<', $this->dateFrom);
+        } else {
+            $beforeRange->whereRaw('1 = 0');
+        }
+
+        $opening = $beforeRange->latest('id')->value('stock_after') ?? 0;
+
+        $movements = StockMovement::query()
+            ->where('product_id', $product->id)
+            ->when($this->dateFrom !== '', fn ($query) => $query->whereDate('created_at', '>=', $this->dateFrom))
+            ->when($this->dateTo !== '', fn ($query) => $query->whereDate('created_at', '<=', $this->dateTo))
+            ->orderBy('id')
+            ->get();
+
+        return [
+            'product' => $product,
+            'opening' => (int) $opening,
+            'movements' => $movements,
+            'closing' => (int) $opening + (int) $movements->sum('quantity'),
+        ];
+    }
+
     public function with(): array
     {
         $lowStock = Product::query()
@@ -61,7 +110,9 @@ new class extends Component
             ->orderBy('unit')
             ->pluck('total_stock', 'unit');
 
-        return compact('lowStock', 'stockByUnit');
+        $products = Product::query()->orderBy('name')->get(['id', 'name']);
+
+        return compact('lowStock', 'stockByUnit', 'products');
     }
 };
 ?>
@@ -97,4 +148,44 @@ new class extends Component
         </div>
         <button type="submit" class="w-full rounded-lg bg-slate-900 py-3 text-sm font-semibold text-white">Unduh CSV</button>
     </form>
+
+    <section class="space-y-3 rounded-xl bg-white p-4 shadow-sm">
+        <h2 class="text-sm font-semibold">Kartu stok</h2>
+        <div class="grid grid-cols-2 gap-2">
+            <select wire:model.live="cardProductId" class="col-span-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                <option value="">Pilih produk</option>
+                @foreach ($products as $product)
+                    <option wire:key="card-product-{{ $product->id }}" value="{{ $product->id }}">{{ $product->name }}</option>
+                @endforeach
+            </select>
+            <input type="date" wire:model.live="dateFrom" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <input type="date" wire:model.live="dateTo" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        </div>
+
+        @php($card = $this->stockCard)
+        @if ($card)
+            <div class="grid grid-cols-2 gap-2 text-sm">
+                <p class="rounded-lg bg-slate-100 px-3 py-2">Stok awal: <span class="font-semibold tabular-nums">{{ $card['opening'] }}</span></p>
+                <p class="rounded-lg bg-slate-100 px-3 py-2">Stok akhir: <span class="font-semibold tabular-nums">{{ $card['closing'] }}</span></p>
+            </div>
+            <div class="space-y-1">
+                @forelse ($card['movements'] as $movement)
+                    <div wire:key="card-movement-{{ $movement->id }}" class="flex items-center justify-between gap-2 rounded-lg bg-slate-50 p-2 text-xs">
+                        <span class="text-slate-500">{{ $movement->created_at->format('d M H:i') }}</span>
+                        <span class="min-w-0 flex-1 truncate text-slate-600">{{ $movement->note ?? ucfirst($movement->type) }}</span>
+                        <span @class([
+                            'font-semibold tabular-nums',
+                            'text-emerald-600' => $movement->quantity > 0,
+                            'text-red-600' => $movement->quantity < 0,
+                            'text-slate-600' => $movement->quantity === 0,
+                        ])>{{ $movement->quantity > 0 ? '+' : '' }}{{ $movement->quantity }}</span>
+                    </div>
+                @empty
+                    <p class="text-xs text-slate-500">Tidak ada mutasi pada rentang ini.</p>
+                @endforelse
+            </div>
+        @else
+            <p class="text-xs text-slate-500">Pilih produk untuk melihat kartu stok periode terpilih.</p>
+        @endif
+    </section>
 </div>
