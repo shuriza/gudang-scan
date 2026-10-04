@@ -2,23 +2,29 @@
 
 namespace App\Services;
 
+use App\Models\AppSetting;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 class BackupService
 {
+    /** Nama file backup terbaru yang dipakai untuk backup otomatis berkala. */
+    public const LAST_AUTO_KEY = 'backup_last_auto_at';
+
     public function backup(): string
     {
-        $source = database_path('database.sqlite');
+        $source = $this->sourcePath();
 
         if (! File::exists($source)) {
             throw new RuntimeException('Database SQLite tidak ditemukan.');
         }
 
-        $directory = storage_path('app/backups');
+        $directory = $this->directory();
         File::ensureDirectoryExists($directory);
 
-        $destination = $directory.DIRECTORY_SEPARATOR.'gudang-scan-'.now()->format('YmdHis').'.sqlite';
+        $destination = $directory.DIRECTORY_SEPARATOR.'gudang-scan-'.now()->format('YmdHis').'-'.Str::lower(Str::random(4)).'.sqlite';
         File::copy($source, $destination);
 
         $payload = [
@@ -46,7 +52,90 @@ class BackupService
             throw new RuntimeException('Checksum backup tidak valid.');
         }
 
+        // Amankan kondisi saat ini sebelum menimpa database.
         $this->backup();
-        File::copy($backupPath, database_path('database.sqlite'));
+        File::copy($backupPath, $this->sourcePath());
+    }
+
+    /**
+     * Daftar backup terbaru lebih dulu.
+     *
+     * @return array<int, array{path: string, name: string, size: int, created_at: string|null}>
+     */
+    public function list(): array
+    {
+        $files = glob($this->directory().DIRECTORY_SEPARATOR.'*.sqlite') ?: [];
+
+        return collect($files)
+            ->filter(fn (string $path): bool => File::exists($path.'.json'))
+            ->map(function (string $path): array {
+                $metadata = json_decode((string) File::get($path.'.json'), true);
+
+                return [
+                    'path' => $path,
+                    'name' => basename($path),
+                    'size' => File::size($path),
+                    'created_at' => $metadata['created_at'] ?? null,
+                ];
+            })
+            ->sortByDesc('name')
+            ->values()
+            ->all();
+    }
+
+    public function delete(string $backupPath): void
+    {
+        if (! $this->isManaged($backupPath)) {
+            throw new RuntimeException('File backup tidak dikenal.');
+        }
+
+        File::delete([$backupPath, $backupPath.'.json']);
+    }
+
+    /** Backup otomatis paling sering sekali per 24 jam. */
+    public function autoBackupIfDue(): ?string
+    {
+        $last = AppSetting::query()->find(self::LAST_AUTO_KEY)?->value;
+
+        if ($last !== null && now()->diffInHours(Carbon::parse($last)) < 24) {
+            return null;
+        }
+
+        $path = $this->backup();
+
+        AppSetting::query()->updateOrCreate(
+            ['key' => self::LAST_AUTO_KEY],
+            ['value' => now()->toIso8601String()],
+        );
+
+        return $path;
+    }
+
+    protected function directory(): string
+    {
+        return storage_path('app/backups');
+    }
+
+    /** Lokasi file SQLite yang sedang dipakai koneksi default. */
+    protected function sourcePath(): string
+    {
+        $database = (string) config('database.connections.'.config('database.default').'.database');
+
+        if ($database === '' || $database === ':memory:') {
+            throw new RuntimeException('Backup hanya tersedia untuk database SQLite berbasis file.');
+        }
+
+        return $database;
+    }
+
+    protected function isManaged(string $path): bool
+    {
+        $directory = realpath($this->directory());
+        $candidate = realpath($path);
+
+        return $directory !== false
+            && $candidate !== false
+            && str_starts_with($candidate, $directory)
+            && str_ends_with($candidate, '.sqlite');
     }
 }
