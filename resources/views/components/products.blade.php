@@ -71,12 +71,16 @@ new class extends Component
 
     public function createProduct(): void
     {
+        $this->authorize('manage-master');
+
         $this->resetProductForm();
         $this->showForm = true;
     }
 
     public function editProduct(int $productId): void
     {
+        $this->authorize('manage-master');
+
         $product = Product::findOrFail($productId);
 
         $this->resetValidation();
@@ -93,6 +97,8 @@ new class extends Component
 
     public function saveProduct(StockService $stockService): void
     {
+        $this->authorize('manage-master');
+
         $this->barcode = trim($this->barcode);
         $this->name = trim($this->name);
         $this->unit = trim($this->unit);
@@ -176,6 +182,8 @@ new class extends Component
 
     public function archiveProduct(): void
     {
+        $this->authorize('manage-master');
+
         $archived = DB::transaction(function (): bool {
             $product = Product::lockForUpdate()->findOrFail($this->editingProductId);
 
@@ -200,6 +208,8 @@ new class extends Component
 
     public function restoreProduct(int $productId): void
     {
+        $this->authorize('manage-master');
+
         $restored = Product::query()
             ->whereKey($productId)
             ->whereNotNull('archived_at')
