@@ -22,22 +22,23 @@ new class extends Component
             $query->whereDate('created_at', '<=', $this->dateTo);
         }
 
-        $movements = $query->get();
-
-        return response()->streamDownload(function () use ($movements): void {
+        return response()->streamDownload(function () use ($query): void {
             $handle = fopen('php://output', 'w');
             fputcsv($handle, ['tanggal', 'produk', 'jenis', 'delta', 'sebelum', 'sesudah', 'catatan']);
 
-            foreach ($movements as $movement) {
-                fputcsv($handle, [
-                    $movement->created_at?->toDateTimeString(),
-                    $movement->product?->name,
-                    $movement->type,
-                    $movement->quantity,
-                    $movement->stock_before,
-                    $movement->stock_after,
-                    $movement->note,
-                ]);
+            // chunkById menjaga penggunaan memori tetap rata pada data besar.
+            foreach ($query->chunkById(500) as $movements) {
+                foreach ($movements as $movement) {
+                    fputcsv($handle, [
+                        $movement->created_at?->toDateTimeString(),
+                        $movement->product?->name,
+                        $movement->type,
+                        $movement->quantity,
+                        $movement->stock_before,
+                        $movement->stock_after,
+                        $movement->note,
+                    ]);
+                }
             }
 
             fclose($handle);

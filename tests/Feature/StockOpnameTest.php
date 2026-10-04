@@ -3,12 +3,14 @@
 namespace Tests\Feature;
 
 use App\Exceptions\StockException;
+use App\Models\Location;
 use App\Models\Product;
 use App\Models\StockMovement;
 use App\Models\StockOpname;
 use App\Services\StockOpnameService;
 use App\Services\StockService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class StockOpnameTest extends TestCase
@@ -43,5 +45,34 @@ class StockOpnameTest extends TestCase
 
         $this->expectException(StockException::class);
         app(StockOpnameService::class)->finalize($opname, app(StockService::class));
+    }
+
+    public function test_opname_form_surfaces_validation_errors_without_crashing(): void
+    {
+        StockOpname::create(['number' => 'OP-DUP', 'status' => StockOpname::STATUS_DRAFT]);
+
+        Livewire::test('opnames')
+            ->set('number', 'OP-DUP')
+            ->call('startSession')
+            ->assertHasErrors('number');
+    }
+
+    public function test_opname_can_be_scoped_to_a_location(): void
+    {
+        $location = Location::create(['code' => 'A-01', 'name' => 'Rak A']);
+        $inside = Product::create(['barcode' => '8991000000101', 'name' => 'Di Rak', 'unit' => 'pcs', 'stock' => 3, 'min_stock' => 0, 'location_id' => $location->id]);
+        Product::create(['barcode' => '8991000000102', 'name' => 'Luar Rak', 'unit' => 'pcs', 'stock' => 4, 'min_stock' => 0]);
+
+        Livewire::test('opnames')
+            ->set('number', 'OP-LOC')
+            ->set('locationId', $location->id)
+            ->call('startSession')
+            ->assertHasNoErrors();
+
+        $opname = StockOpname::where('number', 'OP-LOC')->firstOrFail();
+
+        $this->assertSame($location->id, $opname->location_id);
+        $this->assertSame(1, $opname->items()->count());
+        $this->assertSame($inside->id, $opname->items()->first()->product_id);
     }
 }
