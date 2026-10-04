@@ -14,8 +14,22 @@
     <body class="h-full bg-slate-100 text-slate-900 antialiased select-none">
         <div class="mx-auto flex min-h-full max-w-md flex-col">
             <header class="sticky top-0 z-10 bg-slate-900 px-4 pb-3 text-white" style="padding-top: max(0.75rem, env(safe-area-inset-top))">
-                <h1 class="text-lg font-semibold tracking-tight">{{ config('app.name') }}</h1>
-                <p class="text-xs text-slate-400">Inventaris gudang berbasis scan</p>
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <h1 class="truncate text-lg font-semibold tracking-tight">{{ config('app.name') }}</h1>
+                        <p class="text-xs text-slate-400">Inventaris gudang berbasis scan</p>
+                    </div>
+                    @auth
+                        <div class="shrink-0 text-right">
+                            <p class="truncate text-xs font-medium">{{ auth()->user()->name }}</p>
+                            <p class="text-[10px] uppercase tracking-wide text-slate-400">{{ auth()->user()->role }}</p>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="mt-1 text-[11px] font-medium text-slate-300 underline underline-offset-2">Ganti operator</button>
+                            </form>
+                        </div>
+                    @endauth
+                </div>
             </header>
 
             <main class="flex-1 px-4 py-4">

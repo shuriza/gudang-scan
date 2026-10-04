@@ -23,7 +23,7 @@ new class extends Component
 
         return [
             'product' => $product,
-            'movements' => $product->movements()->latest('id')->paginate(20),
+            'movements' => $product->movements()->with('user')->latest('id')->paginate(20),
         ];
     }
 };
@@ -68,12 +68,14 @@ new class extends Component
                     Koreksi
                 </a>
 </div>
-            <div class="mt-2">
-                <a href="{{ route('products', ['edit' => $product->id]) }}"
-                   class="block rounded-lg bg-slate-100 px-3 py-2.5 text-center text-sm font-semibold text-slate-700 active:bg-slate-200">
-                    Edit Master
-                </a>
-</div>
+            @can('manage-master')
+                <div class="mt-2">
+                    <a href="{{ route('products', ['edit' => $product->id]) }}"
+                       class="block rounded-lg bg-slate-100 px-3 py-2.5 text-center text-sm font-semibold text-slate-700 active:bg-slate-200">
+                        Edit Master
+                    </a>
+                </div>
+            @endcan
         @endunless
     </section>
 
@@ -89,7 +91,7 @@ new class extends Component
                             'out' => 'Keluar',
                             default => 'Koreksi',
                         } }}</p>
-                        <p class="text-xs text-slate-500">{{ $movement->created_at->format('d M Y H:i') }}</p>
+                        <p class="text-xs text-slate-500">{{ $movement->created_at->format('d M Y H:i') }} &middot; {{ $movement->user?->name ?? 'Sistem' }}</p>
                         @if ($movement->note)
                             <p class="mt-1 text-xs text-slate-400">{{ $movement->note }}</p>
                         @endif

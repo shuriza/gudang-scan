@@ -28,6 +28,8 @@ new class extends Component
 
     public function saveLocation(): void
     {
+        $this->authorize('manage-master');
+
         $this->code = mb_strtoupper(trim($this->code));
         $this->name = trim($this->name);
 
@@ -47,6 +49,8 @@ new class extends Component
 
     public function archiveLocation(int $locationId): void
     {
+        $this->authorize('manage-master');
+
         $archived = DB::transaction(function () use ($locationId): bool {
             $location = Location::lockForUpdate()->findOrFail($locationId);
             $productsCount = $location->products()->count();
@@ -71,6 +75,8 @@ new class extends Component
 
     public function restoreLocation(int $locationId): void
     {
+        $this->authorize('manage-master');
+
         $restored = Location::whereKey($locationId)->whereNotNull('archived_at')->update(['archived_at' => null]);
 
         if ($restored > 0) {
@@ -98,7 +104,8 @@ new class extends Component
 ?>
 
 <div class="space-y-4">
-    <form wire:submit="saveLocation" class="space-y-3 rounded-xl bg-white p-4 shadow-sm">
+    @can('manage-master')
+        <form wire:submit="saveLocation" class="space-y-3 rounded-xl bg-white p-4 shadow-sm">
         <p class="font-semibold text-slate-900">{{ $editingLocationId ? 'Edit Lokasi' : 'Tambah Lokasi' }}</p>
         <div class="grid grid-cols-2 gap-2">
             <label>
@@ -120,6 +127,7 @@ new class extends Component
         </div>
         @error('archive') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
     </form>
+    @endcan
 
     @if ($success)
         <p class="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{{ $success }}</p>
@@ -137,11 +145,13 @@ new class extends Component
                     <p class="text-sm font-semibold text-slate-900">{{ $location->code }}</p>
                     <p class="truncate text-xs text-slate-500">{{ $location->name }} &middot; {{ $location->products_count }} produk</p>
                 </button>
-                @if ($location->isArchived())
-                    <button type="button" wire:click="restoreLocation({{ $location->id }})" class="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">Aktifkan</button>
-                @else
-                    <button type="button" wire:click="archiveLocation({{ $location->id }})" class="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">Arsipkan</button>
-                @endif
+                @can('manage-master')
+                    @if ($location->isArchived())
+                        <button type="button" wire:click="restoreLocation({{ $location->id }})" class="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">Aktifkan</button>
+                    @else
+                        <button type="button" wire:click="archiveLocation({{ $location->id }})" class="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">Arsipkan</button>
+                    @endif
+                @endcan
             </div>
         @empty
             <p class="rounded-xl bg-white p-5 text-center text-sm text-slate-500">Belum ada lokasi.</p>

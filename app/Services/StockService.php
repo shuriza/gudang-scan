@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\StockException;
 use App\Models\Product;
 use App\Models\StockMovement;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class StockService
@@ -60,6 +61,7 @@ class StockService
             $locked->forceFill(['stock' => $after])->save();
 
             $movement = $locked->movements()->create([
+                'user_id' => Auth::id(),
                 'type' => $type,
                 'quantity' => $after - $before,
                 'stock_before' => $before,

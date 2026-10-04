@@ -23,13 +23,18 @@ class InventoryDocument extends Model
 
     public const STATUS_CANCELLED = 'cancelled';
 
-    protected $fillable = ['number', 'type', 'status', 'supplier_id', 'destination', 'document_date', 'notes'];
+    protected $fillable = ['number', 'type', 'status', 'user_id', 'supplier_id', 'destination', 'document_date', 'notes'];
 
     protected $casts = ['document_date' => 'date', 'posted_at' => 'datetime', 'cancelled_at' => 'datetime'];
 
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(Supplier::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function items(): HasMany

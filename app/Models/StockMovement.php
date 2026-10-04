@@ -14,7 +14,7 @@ class StockMovement extends Model
     public const TYPE_ADJUST = 'adjust';
 
     protected $fillable = [
-        'product_id', 'inventory_document_id', 'inventory_document_item_id', 'type', 'quantity', 'stock_before', 'stock_after', 'note',
+        'product_id', 'user_id', 'inventory_document_id', 'inventory_document_item_id', 'type', 'quantity', 'stock_before', 'stock_after', 'note',
     ];
 
     protected $casts = [
@@ -26,5 +26,10 @@ class StockMovement extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 }

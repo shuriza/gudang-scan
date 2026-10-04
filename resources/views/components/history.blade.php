@@ -51,7 +51,7 @@ new class extends Component
     {
         return [
             'movements' => StockMovement::query()
-                ->with('product')
+                ->with(['product', 'user'])
                 ->when($this->search !== '', function ($query): void {
                     $term = '%'.$this->search.'%';
                     $query->where(function ($query) use ($term): void {
@@ -124,7 +124,7 @@ new class extends Component
             <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
                     <p class="truncate text-sm font-medium text-slate-900">{{ $movement->product?->name ?? 'Produk dihapus' }}</p>
-                    <p class="text-xs text-slate-500">{{ $movement->created_at->format('d M Y H:i') }}</p>
+                    <p class="text-xs text-slate-500">{{ $movement->created_at->format('d M Y H:i') }} &middot; {{ $movement->user?->name ?? 'Sistem' }}</p>
                     @if ($movement->note)
                         <p class="mt-1 truncate text-xs text-slate-400">{{ $movement->note }}</p>
                     @endif

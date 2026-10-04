@@ -17,13 +17,18 @@ class StockOpname extends Model
 
     public const STATUS_FINALIZED = 'finalized';
 
-    protected $fillable = ['number', 'status', 'location_id', 'notes'];
+    protected $fillable = ['number', 'status', 'user_id', 'location_id', 'notes'];
 
     protected $casts = ['finalized_at' => 'datetime'];
 
     public function location(): BelongsTo
     {
         return $this->belongsTo(Location::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function items(): HasMany
