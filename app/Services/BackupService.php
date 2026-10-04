@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AppSetting;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -55,6 +56,23 @@ class BackupService
         // Amankan kondisi saat ini sebelum menimpa database.
         $this->backup();
         File::copy($backupPath, $this->sourcePath());
+
+        // Koneksi membuka file lama; paksa sambung ulang lalu verifikasi.
+        DB::purge();
+        $this->assertIntegrity();
+    }
+
+    /**
+     * Pastikan file SQLite hasil restore tidak rusak.
+     */
+    protected function assertIntegrity(): void
+    {
+        $result = DB::selectOne('PRAGMA integrity_check');
+        $status = is_object($result) ? ($result->integrity_check ?? null) : null;
+
+        if ($status !== 'ok') {
+            throw new RuntimeException('Database hasil restore rusak: '.($status ?? 'tidak diketahui'));
+        }
     }
 
     /**

@@ -76,6 +76,21 @@ class DocumentDraftTest extends TestCase
         $this->assertDatabaseHas('inventory_documents', ['id' => $posted->id]);
     }
 
+    public function test_hid_scanner_event_adds_item_to_latest_draft(): void
+    {
+        $product = $this->product('8991000000003', 'Gula');
+        $draft = $this->draft();
+
+        Livewire::test('documents')
+            ->dispatch('barcode-scanned', code: $product->barcode);
+
+        $this->assertDatabaseHas('inventory_document_items', [
+            'inventory_document_id' => $draft->id,
+            'product_id' => $product->id,
+            'quantity' => 1,
+        ]);
+    }
+
     private function product(string $barcode, string $name): Product
     {
         return Product::create(['barcode' => $barcode, 'name' => $name, 'unit' => 'pcs', 'stock' => 5, 'min_stock' => 0]);

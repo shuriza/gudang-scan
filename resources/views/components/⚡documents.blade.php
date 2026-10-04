@@ -7,6 +7,7 @@ use App\Models\Supplier;
 use App\Services\InventoryDocumentService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 new class extends Component
@@ -139,6 +140,25 @@ new class extends Component
         }
 
         $this->status = "{$product->name} ditambahkan ke dokumen.";
+    }
+
+    /** Barcode dari scanner HID/Bluetooth: tambahkan ke draft terbaru. */
+    #[On('barcode-scanned')]
+    public function handleHidScan(string $code): void
+    {
+        $draft = InventoryDocument::query()
+            ->where('status', InventoryDocument::STATUS_DRAFT)
+            ->latest('id')
+            ->first();
+
+        if (! $draft) {
+            $this->addError('addBarcode', 'Belum ada dokumen draft. Buat draft sebelum memindai.');
+
+            return;
+        }
+
+        $this->addBarcode[$draft->id] = $code;
+        $this->addItemByBarcode($draft->id);
     }
 
     public function updateItemQuantity(int $itemId): void

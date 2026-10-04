@@ -40,7 +40,7 @@ Kriteria selesai: setiap mutasi punya atribusi operator; uji otorisasi per peran
 ### Fase 2 — Penyempurnaan operasional (selesai)
 - Opname per lokasi (isi `location_id`, filter item, opname sebagian).
 - Dokumen: edit/hapus draft, kelola item, alur scan-langsung-ke-dokumen.
-- Dukungan scanner HID/Bluetooth selain kamera.
+- Dukungan scanner HID/Bluetooth selain kamera (event `barcode-scanned`).
 - Batasi ekspor & query berat (streaming/chunk, filter wajib, atau queue).
 
 Kriteria selesai: opname per lokasi berfungsi; entry dokumen bisa lewat scan.
@@ -48,7 +48,7 @@ Kriteria selesai: opname per lokasi berfungsi; entry dokumen bisa lewat scan.
 ### Fase 3 — Ketahanan data & backup (selesai)
 - Halaman daftar backup: lihat, hapus, restore dari file pilihan, backup otomatis berkala.
 - Impor/ekspor master data (produk & lokasi) via CSV.
-- Verifikasi integritas DB setelah restore.
+- Verifikasi integritas DB (`PRAGMA integrity_check`) setelah restore.
 
 Kriteria selesai: restore dapat dipilih & terverifikasi; impor master data jalan.
 

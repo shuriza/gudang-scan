@@ -29,4 +29,20 @@ class ScanProductTest extends TestCase
             ->assertSet('barcode', $product->barcode)
             ->assertSee('Aktifkan kembali dari menu Produk.');
     }
+
+    public function test_hid_scanner_event_resolves_product(): void
+    {
+        $product = Product::create([
+            'barcode' => '8991000000123',
+            'name' => 'Produk HID',
+            'unit' => 'pcs',
+            'stock' => 5,
+            'min_stock' => 0,
+        ]);
+
+        Livewire::test('scan')
+            ->dispatch('barcode-scanned', code: $product->barcode)
+            ->assertSet('productId', $product->id)
+            ->assertSet('barcode', $product->barcode);
+    }
 }

@@ -3,29 +3,41 @@
 namespace Tests\Feature;
 
 use App\Services\BackupService;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class BackupServiceTest extends TestCase
 {
-    use RefreshDatabase;
+    protected bool $authenticate = false;
 
     private string $databaseFile;
+
+    private string $originalDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
 
+        $this->originalDatabase = (string) config('database.connections.sqlite.database');
         $this->databaseFile = storage_path('app/testing-backup.sqlite');
         File::ensureDirectoryExists(dirname($this->databaseFile));
-        File::put($this->databaseFile, 'database-payload');
+
+        // SQLite asli agar verifikasi integritas saat restore bermakna.
+        touch($this->databaseFile);
+        $pdo = new \PDO('sqlite:'.$this->databaseFile);
+        $pdo->exec('CREATE TABLE IF NOT EXISTS marker (id INTEGER PRIMARY KEY, value TEXT)');
+        $pdo->exec("INSERT INTO marker (value) VALUES ('database-payload')");
+        unset($pdo);
 
         config(['database.connections.sqlite.database' => $this->databaseFile]);
     }
 
     protected function tearDown(): void
     {
+        config(['database.connections.sqlite.database' => $this->originalDatabase]);
+        DB::purge();
+
         File::delete($this->databaseFile);
 
         parent::tearDown();
@@ -50,11 +62,18 @@ class BackupServiceTest extends TestCase
         $service = app(BackupService::class);
         $backup = $service->backup();
 
-        File::put($this->databaseFile, 'changed');
+        // Ubah isi database setelah backup dibuat.
+        $pdo = new \PDO('sqlite:'.$this->databaseFile);
+        $pdo->exec("UPDATE marker SET value = 'changed'");
+        unset($pdo);
 
         $service->restore($backup);
 
-        $this->assertSame('database-payload', File::get($this->databaseFile));
+        $pdo = new \PDO('sqlite:'.$this->databaseFile);
+        $value = $pdo->query('SELECT value FROM marker')->fetchColumn();
+        unset($pdo);
+
+        $this->assertSame('database-payload', $value);
     }
 
     public function test_list_and_delete_manage_backup_files(): void

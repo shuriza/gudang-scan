@@ -5,6 +5,7 @@ use App\Models\Product;
 use App\Models\StockMovement;
 use App\Services\StockService;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Sandip\Scanner\Native\Attributes\OnNative;
 use Sandip\Scanner\Native\Events\Scanner\Cancelled;
@@ -110,6 +111,13 @@ new class extends Component
         }
     }
 
+    /** Barcode dari scanner HID/Bluetooth (dikirim sebagai event Livewire). */
+    #[On('barcode-scanned')]
+    public function handleHidScan(string $code): void
+    {
+        $this->resolveBarcode($code);
+    }
+
     public function submitManual(): void
     {
         $this->validate([
@@ -203,7 +211,7 @@ new class extends Component
 
     @unless ($this->nativeAvailable())
         <p class="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-            Mode browser: kamera native tidak aktif. Masukkan barcode manual di bawah.
+            Mode browser: kamera native tidak aktif. Gunakan input manual, atau scanner HID/Bluetooth yang langsung terkirim.
         </p>
     @endunless
 
