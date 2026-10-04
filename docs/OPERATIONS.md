@@ -2,12 +2,15 @@
 
 ## Operator
 
+0. Masuk dengan PIN. Operator awal: admin `1234`, operator `5678` — ganti segera di menu **Setelan**.
 1. Buka tab **Ringkas** untuk melihat stok menipis, mutasi hari ini, dan lokasi.
 2. Gunakan **Scan** untuk mutasi satuan. Produk arsip harus diaktifkan dulu.
-3. Gunakan **Dokumen** untuk penerimaan atau pengeluaran multi-item. Posting bersifat atomik.
-4. Gunakan **Opname** untuk hitung fisik. Item yang belum dihitung tidak boleh difinalisasi.
+3. Gunakan **Dokumen** untuk penerimaan atau pengeluaran multi-item. Draft dapat diubah: scan barcode untuk menambah item, ubah jumlah, atau hapus item. Posting bersifat atomik.
+4. Gunakan **Opname** untuk hitung fisik. Pilih satu lokasi untuk opname sebagian. Item yang belum dihitung tidak boleh difinalisasi.
 5. Gunakan **Laporan** untuk melihat stok menipis dan mengunduh CSV mutasi.
-6. Gunakan **Setelan** untuk backup dan restore. Restore menolak file dengan checksum rusak.
+6. Gunakan **Setelan** untuk backup, restore, mengelola operator, serta impor/ekspor master data. Restore menolak file dengan checksum rusak.
+
+Setiap mutasi, dokumen, dan opname mencatat operator yang mengerjakannya. Peran **admin** dapat mengelola master produk, lokasi, dan setelan; peran **operator** hanya dapat melakukan scan, dokumen, dan opname.
 
 ## Developer
 

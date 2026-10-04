@@ -17,6 +17,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Application Version
+    |--------------------------------------------------------------------------
+    |
+    | Human-readable version shown in the UI. Defaults to the NativePHP app
+    | version so a single NATIVEPHP_APP_VERSION drives both the Android build
+    | and the in-app label.
+    |
+    */
+
+    'version' => env('NATIVEPHP_APP_VERSION', '1.0.0'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |
