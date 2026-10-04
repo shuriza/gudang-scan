@@ -6,6 +6,7 @@ use App\Exceptions\StockException;
 use App\Models\InventoryDocument;
 use App\Models\Product;
 use App\Models\StockMovement;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class InventoryDocumentService
@@ -47,6 +48,7 @@ class InventoryDocumentService
 
                 $product->forceFill(['stock' => $after])->save();
                 $product->movements()->create([
+                    'user_id' => Auth::id(),
                     'inventory_document_id' => $lockedDocument->id,
                     'inventory_document_item_id' => $item->id,
                     'type' => $delta > 0 ? StockMovement::TYPE_IN : StockMovement::TYPE_OUT,
@@ -55,6 +57,8 @@ class InventoryDocumentService
                     'stock_after' => $after,
                     'note' => $lockedDocument->number,
                 ]);
+
+                app(StockAlertService::class)->sync($product);
             }
 
             $lockedDocument->forceFill([
@@ -88,6 +92,7 @@ class InventoryDocumentService
                 $before = $product->stock;
                 $product->forceFill(['stock' => $after])->save();
                 $product->movements()->create([
+                    'user_id' => Auth::id(),
                     'inventory_document_id' => $lockedDocument->id,
                     'inventory_document_item_id' => $movement->inventory_document_item_id,
                     'type' => StockMovement::TYPE_ADJUST,
@@ -96,6 +101,8 @@ class InventoryDocumentService
                     'stock_after' => $after,
                     'note' => "Pembatalan {$lockedDocument->number}",
                 ]);
+
+                app(StockAlertService::class)->sync($product);
             }
 
             $lockedDocument->forceFill(['status' => InventoryDocument::STATUS_CANCELLED, 'cancelled_at' => now()])->save();
