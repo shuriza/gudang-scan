@@ -294,6 +294,11 @@ new class extends Component
                 @foreach ($suppliers as $supplier)<option value="{{ $supplier->id }}">{{ $supplier->name }}</option>@endforeach
             </select>
             @error('supplierId') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+            @if ($suppliers->isEmpty())
+                <p class="text-xs text-slate-500">
+                    Belum ada supplier. <a href="{{ route('suppliers') }}" class="font-medium text-slate-700 underline underline-offset-2">Tambah supplier</a> lebih dulu.
+                </p>
+            @endif
         @else
             <input wire:model="destination" placeholder="Tujuan pengeluaran" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm">
             @error('destination') <p class="text-xs text-red-600">{{ $message }}</p> @enderror

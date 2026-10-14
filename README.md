@@ -20,6 +20,7 @@ Aplikasi inventaris gudang berbasis scan barcode untuk perangkat Android. Dibang
   <img src="docs/screenshots/05-riwayat.png" width="24%" alt="Riwayat mutasi" />
   <img src="docs/screenshots/09-laporan.png" width="24%" alt="Laporan & kartu stok" />
   <img src="docs/screenshots/06-lokasi.png" width="24%" alt="Lokasi gudang" />
+  <img src="docs/screenshots/13-supplier.png" width="24%" alt="Supplier" />
   <img src="docs/screenshots/11-setelan.png" width="24%" alt="Setelan, operator, dan backup" />
 </p>
 
@@ -29,6 +30,7 @@ Aplikasi inventaris gudang berbasis scan barcode untuk perangkat Android. Dibang
 
 - **Master produk** dengan barcode, satuan, lokasi, batas stok minimum, dan arsip.
 - **Lokasi gudang** (rak/bin) dengan kode unik dan arsip.
+- **Supplier** dengan nama, telepon, dan catatan; dipakai pada dokumen penerimaan.
 - **Scan** barcode via kamera (plugin scanner), scanner HID/Bluetooth, atau input manual, untuk mutasi masuk/keluar/koreksi.
 - **Dokumen** penerimaan dan pengeluaran multi-item dengan nomor otomatis (`RCP-YYYYMMDD-001` / `ISS-YYYYMMDD-001`); draft bisa diedit lewat scan barcode; posting bersifat atomik.
 - **Opname** hitung fisik resumable, bisa dibatasi per lokasi dan dipercepat dengan scan barcode; item yang belum dihitung tidak boleh difinalisasi.

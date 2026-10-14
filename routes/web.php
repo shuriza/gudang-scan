@@ -20,6 +20,7 @@ Route::middleware('auth')->group(function () {
     Route::livewire('/products/{product}', 'product-detail')->name('products.show');
     Route::livewire('/history', 'history')->name('history');
     Route::livewire('/locations', 'locations')->name('locations');
+    Route::livewire('/suppliers', 'suppliers')->name('suppliers');
     Route::livewire('/documents', 'documents')->name('documents');
     Route::livewire('/opnames', 'opnames')->name('opnames');
     Route::livewire('/reports', 'reports')->name('reports');

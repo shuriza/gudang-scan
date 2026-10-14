@@ -45,6 +45,7 @@
                         ['route' => 'products', 'label' => 'Produk'],
                         ['route' => 'history', 'label' => 'Riwayat'],
                         ['route' => 'locations', 'label' => 'Lokasi'],
+                        ['route' => 'suppliers', 'label' => 'Supplier'],
                         ['route' => 'documents', 'label' => 'Dokumen'],
                         ['route' => 'opnames', 'label' => 'Opname'],
                         ['route' => 'reports', 'label' => 'Laporan'],

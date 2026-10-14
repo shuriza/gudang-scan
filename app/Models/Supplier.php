@@ -5,6 +5,7 @@ namespace App\Models;
 use Database\Factories\SupplierFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -22,4 +23,10 @@ class Supplier extends Model
     protected $fillable = ['name', 'phone', 'notes'];
 
     protected $casts = ['archived_at' => 'datetime'];
+
+    /** @return HasMany<InventoryDocument, $this> */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(InventoryDocument::class);
+    }
 }
