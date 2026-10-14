@@ -15,3 +15,4 @@ Diambil dari aplikasi yang berjalan (viewport ponsel 390x844).
 | `09-laporan.png` | Laporan & kartu stok |
 | `10-alert.png` | Alert & rekomendasi restock |
 | `11-setelan.png` | Setelan, operator, backup |
+| `12-detail-produk.png` | Detail produk + riwayatnya |

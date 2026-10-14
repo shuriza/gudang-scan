@@ -5,19 +5,25 @@ Aplikasi inventaris gudang berbasis scan barcode untuk perangkat Android. Dibang
 ## Tangkapan Layar
 
 <p align="center">
+  <img src="docs/screenshots/01-login.png" width="24%" alt="Pilih operator + PIN" />
   <img src="docs/screenshots/02-dashboard.png" width="24%" alt="Dashboard Ringkas" />
   <img src="docs/screenshots/03-scan.png" width="24%" alt="Scan barcode" />
   <img src="docs/screenshots/04-produk.png" width="24%" alt="Master produk" />
-  <img src="docs/screenshots/07-dokumen.png" width="24%" alt="Dokumen penerimaan/pengeluaran" />
 </p>
 <p align="center">
+  <img src="docs/screenshots/12-detail-produk.png" width="24%" alt="Detail produk & riwayatnya" />
+  <img src="docs/screenshots/07-dokumen.png" width="24%" alt="Dokumen penerimaan/pengeluaran" />
   <img src="docs/screenshots/08-opname.png" width="24%" alt="Opname hitung fisik" />
   <img src="docs/screenshots/10-alert.png" width="24%" alt="Alert & rekomendasi restock" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/05-riwayat.png" width="24%" alt="Riwayat mutasi" />
   <img src="docs/screenshots/09-laporan.png" width="24%" alt="Laporan & kartu stok" />
+  <img src="docs/screenshots/06-lokasi.png" width="24%" alt="Lokasi gudang" />
   <img src="docs/screenshots/11-setelan.png" width="24%" alt="Setelan, operator, dan backup" />
 </p>
 
-<sub>Semua tangkapan layar diambil dari aplikasi yang berjalan (viewport ponsel 390×844). Lihat `docs/screenshots/` untuk daftar lengkap termasuk layar login, riwayat, dan lokasi.</sub>
+<sub>Semua tangkapan layar diambil dari aplikasi yang berjalan (viewport ponsel 390×844). Lihat `docs/screenshots/` untuk indeks lengkap.</sub>
 
 ## Fitur
 
