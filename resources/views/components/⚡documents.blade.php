@@ -44,16 +44,7 @@ new class extends Component
     /** Bangun nomor dokumen berikutnya, mis. RCP-20261004-001. */
     public function suggestNumber(): string
     {
-        $prefix = ($this->type === InventoryDocument::TYPE_RECEIPT ? 'RCP' : 'ISS').'-'.now()->format('Ymd').'-';
-
-        $last = InventoryDocument::query()
-            ->where('number', 'like', $prefix.'%')
-            ->orderByDesc('number')
-            ->value('number');
-
-        $sequence = $last === null ? 1 : ((int) substr($last, -3)) + 1;
-
-        return $prefix.str_pad((string) $sequence, 3, '0', STR_PAD_LEFT);
+        return InventoryDocument::nextNumber($this->type);
     }
 
     public function saveDraft(): void

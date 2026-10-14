@@ -41,6 +41,23 @@ class InventoryDocument extends Model
 
     protected $casts = ['document_date' => 'date', 'posted_at' => 'datetime', 'cancelled_at' => 'datetime'];
 
+    /**
+     * Nomor dokumen berikutnya untuk tipe tertentu, mis. RCP-20261004-001.
+     */
+    public static function nextNumber(string $type): string
+    {
+        $prefix = ($type === self::TYPE_RECEIPT ? 'RCP' : 'ISS').'-'.now()->format('Ymd').'-';
+
+        $last = static::query()
+            ->where('number', 'like', $prefix.'%')
+            ->orderByDesc('number')
+            ->value('number');
+
+        $sequence = $last === null ? 1 : ((int) substr($last, -3)) + 1;
+
+        return $prefix.str_pad((string) $sequence, 3, '0', STR_PAD_LEFT);
+    }
+
     /** @return BelongsTo<Supplier, $this> */
     public function supplier(): BelongsTo
     {

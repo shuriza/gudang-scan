@@ -3,6 +3,7 @@
 use App\Models\Product;
 use App\Models\StockMovement;
 use App\Models\Location;
+use App\Services\RestockService;
 use Livewire\Component;
 
 new class extends Component
@@ -23,14 +24,9 @@ new class extends Component
                 ->whereColumn('stock', '<=', 'min_stock')
                 ->count(),
             'todayMovements' => StockMovement::query()->whereDate('created_at', today())->count(),
-            'restockProducts' => (clone $activeProducts)
-                ->with('location:id,code')
-                ->where('min_stock', '>', 0)
-                ->whereColumn('stock', '<=', 'min_stock')
-                ->orderByRaw('(min_stock - stock) DESC')
-                ->orderBy('name')
-                ->limit(5)
-                ->get(),
+            'restockProducts' => app(RestockService::class)
+                ->lowStockProducts()
+                ->take(5),
             'recentMovements' => StockMovement::query()
                 ->with('product:id,name')
                 ->latest('id')

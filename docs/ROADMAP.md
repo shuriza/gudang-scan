@@ -61,9 +61,9 @@ Kriteria selesai: AAB release tertandatangan dan lolos uji perangkat.
 
 ### Fase 5 — Opsional / jangka panjang (sebagian)
 - ~~Laporan periodik kartu stok (stok awal–akhir)~~ (selesai).
+- ~~Notifikasi/rekomendasi restock (target 2x minimum, ekspor CSV, draft penerimaan otomatis)~~ (selesai).
 - Multi-gudang (`warehouse_id`) — ditunda (butuh keputusan produk).
 - Sinkronisasi multi-perangkat/server (butuh desain konflik & backend) — ditunda.
-- Notifikasi restock — belum dikerjakan.
 
 ## Keputusan terbuka
 - Prioritas 2-4 minggu ke depan (disarankan Fase 0).
