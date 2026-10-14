@@ -75,4 +75,45 @@ class StockOpnameTest extends TestCase
         $this->assertSame(1, $opname->items()->count());
         $this->assertSame($inside->id, $opname->items()->first()->product_id);
     }
+
+    public function test_scanning_barcode_increments_counted_stock(): void
+    {
+        $product = Product::create(['barcode' => '8991000000201', 'name' => 'Kopi', 'unit' => 'pcs', 'stock' => 10, 'min_stock' => 0]);
+
+        $component = Livewire::test('opnames')
+            ->set('number', 'OP-SCAN')
+            ->call('startSession');
+
+        $opname = StockOpname::where('number', 'OP-SCAN')->firstOrFail();
+        $item = $opname->items()->firstOrFail();
+
+        $component->set('scanBarcode', [$opname->id => $product->barcode])->call('scanInto', $opname->id);
+        $component->set('scanBarcode', [$opname->id => $product->barcode])->call('scanInto', $opname->id);
+
+        $this->assertSame(2, $item->fresh()->counted_stock);
+    }
+
+    public function test_scanning_unknown_barcode_is_rejected(): void
+    {
+        Product::create(['barcode' => '8991000000202', 'name' => 'Teh', 'unit' => 'pcs', 'stock' => 5, 'min_stock' => 0]);
+
+        $component = Livewire::test('opnames')->set('number', 'OP-UNK')->call('startSession');
+        $opname = StockOpname::where('number', 'OP-UNK')->firstOrFail();
+
+        $component->set('scanBarcode', [$opname->id => '0000000000000'])->call('scanInto', $opname->id)
+            ->assertHasErrors('scanBarcode');
+    }
+
+    public function test_hid_scan_records_into_latest_draft_opname(): void
+    {
+        $product = Product::create(['barcode' => '8991000000203', 'name' => 'Gula', 'unit' => 'pcs', 'stock' => 8, 'min_stock' => 0]);
+
+        Livewire::test('opnames')->set('number', 'OP-HID')->call('startSession');
+
+        $opname = StockOpname::where('number', 'OP-HID')->firstOrFail();
+
+        Livewire::test('opnames')->dispatch('barcode-scanned', code: $product->barcode);
+
+        $this->assertSame(1, $opname->items()->firstOrFail()->counted_stock);
+    }
 }

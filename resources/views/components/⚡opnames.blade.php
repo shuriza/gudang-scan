@@ -7,6 +7,7 @@ use App\Models\StockOpname;
 use App\Services\StockOpnameService;
 use App\Services\StockService;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 new class extends Component
@@ -14,7 +15,9 @@ new class extends Component
     public string $number = '';
     public ?int $locationId = null;
     public array $counts = [];
+    public array $scanBarcode = [];
     public ?string $status = null;
+    public ?string $scanMessage = null;
 
     public function startSession(): void
     {
@@ -63,6 +66,73 @@ new class extends Component
         $this->status = 'Hitungan fisik disimpan.';
     }
 
+    /** Barcode dari input manual pada sesi tertentu. */
+    public function scanInto(int $opnameId): void
+    {
+        $barcode = trim($this->scanBarcode[$opnameId] ?? '');
+
+        if ($barcode === '') {
+            $this->addError('scanBarcode', 'Masukkan barcode terlebih dahulu.');
+
+            return;
+        }
+
+        $opname = StockOpname::findOrFail($opnameId);
+        $this->recordCount($opname, $barcode);
+        $this->scanBarcode[$opnameId] = '';
+    }
+
+    /** Barcode dari scanner HID/Bluetooth: masuk ke sesi draft terbaru. */
+    #[On('barcode-scanned')]
+    public function handleHidScan(string $code): void
+    {
+        $opname = StockOpname::query()
+            ->where('status', StockOpname::STATUS_DRAFT)
+            ->latest('id')
+            ->first();
+
+        if (! $opname) {
+            $this->addError('scanBarcode', 'Belum ada sesi opname draft. Buat sesi sebelum memindai.');
+
+            return;
+        }
+
+        $this->recordCount($opname, $code);
+    }
+
+    /** Tambah satu hasil hitung untuk produk dengan barcode tersebut. */
+    protected function recordCount(StockOpname $opname, string $barcode): void
+    {
+        $this->resetErrorBag('scanBarcode');
+
+        if ($opname->status !== StockOpname::STATUS_DRAFT) {
+            $this->addError('scanBarcode', 'Sesi ini sudah difinalisasi.');
+
+            return;
+        }
+
+        $product = Product::query()->where('barcode', trim($barcode))->first();
+
+        if (! $product) {
+            $this->addError('scanBarcode', "Barcode {$barcode} tidak terdaftar.");
+
+            return;
+        }
+
+        $item = $opname->items()->where('product_id', $product->id)->first();
+
+        if (! $item) {
+            $this->addError('scanBarcode', "{$product->name} tidak termasuk dalam sesi ini.");
+
+            return;
+        }
+
+        $counted = (int) ($item->counted_stock ?? 0) + 1;
+        $item->forceFill(['counted_stock' => $counted])->save();
+        $this->counts[$item->id] = $counted;
+        $this->scanMessage = "{$product->name}: {$counted} {$product->unit}";
+    }
+
     public function finalize(int $opnameId, StockOpnameService $opnames, StockService $stock): void
     {
         $opname = StockOpname::findOrFail($opnameId);
@@ -106,6 +176,10 @@ new class extends Component
     @if ($status)
         <p class="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{{ $status }}</p>
     @endif
+    @if ($scanMessage)
+        <p class="rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-700">Terhitung — {{ $scanMessage }}</p>
+    @endif
+    @error('scanBarcode') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
     @error('opname') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
 
     @foreach ($opnames as $opname)
@@ -122,6 +196,12 @@ new class extends Component
                 </label>
             @endforeach
             @if ($opname->status === 'draft')
+                <div class="flex gap-2">
+                    <input type="text" wire:model="scanBarcode.{{ $opname->id }}" inputmode="numeric" placeholder="Scan barcode"
+                           class="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <button type="button" wire:click="scanInto({{ $opname->id }})"
+                            class="rounded-lg bg-slate-200 px-3 text-sm font-medium">Hitung</button>
+                </div>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" wire:click="saveCounts({{ $opname->id }})" class="rounded-lg bg-slate-100 py-2 text-sm font-medium">Simpan Draft</button>
                     <button type="button" wire:click="finalize({{ $opname->id }})" class="rounded-lg bg-emerald-600 py-2 text-sm font-semibold text-white">Finalisasi</button>
