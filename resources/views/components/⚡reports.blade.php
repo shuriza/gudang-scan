@@ -2,6 +2,7 @@
 
 use App\Models\Product;
 use App\Models\StockMovement;
+use App\Services\DocumentReportService;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -94,6 +95,23 @@ new class extends Component
         ];
     }
 
+    public function exportDocumentRecap(): StreamedResponse
+    {
+        return app(DocumentReportService::class)->export($this->dateFrom, $this->dateTo);
+    }
+
+    /** Rekap dokumen terposting per supplier dan per tujuan. */
+    #[Computed]
+    public function documentRecaps(): array
+    {
+        $reports = app(DocumentReportService::class);
+
+        return [
+            'suppliers' => $reports->bySupplier($this->dateFrom, $this->dateTo),
+            'destinations' => $reports->byDestination($this->dateFrom, $this->dateTo),
+        ];
+    }
+
     public function with(): array
     {
         $lowStock = Product::query()
@@ -148,6 +166,46 @@ new class extends Component
         </div>
         <button type="submit" class="w-full rounded-lg bg-slate-900 py-3 text-sm font-semibold text-white">Unduh CSV</button>
     </form>
+
+    <section class="space-y-3 rounded-xl bg-white p-4 shadow-sm">
+        <h2 class="text-sm font-semibold">Rekap dokumen terposting</h2>
+        <div class="grid grid-cols-2 gap-2">
+            <input type="date" wire:model.live="dateFrom" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <input type="date" wire:model.live="dateTo" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        </div>
+
+        @php($recaps = $this->documentRecaps)
+
+        <div class="space-y-1">
+            <p class="text-xs font-medium text-slate-500">Penerimaan per supplier</p>
+            @forelse ($recaps['suppliers'] as $row)
+                <div wire:key="recap-supplier-{{ $row['label'] }}" class="flex items-center justify-between gap-2 rounded-lg bg-slate-50 p-2 text-sm">
+                    <span class="min-w-0 flex-1 truncate text-slate-700">{{ $row['label'] }}</span>
+                    <span class="shrink-0 text-xs text-slate-500">{{ $row['documents'] }} dok</span>
+                    <span class="shrink-0 font-semibold tabular-nums text-slate-900">{{ $row['quantity'] }}</span>
+                </div>
+            @empty
+                <p class="text-xs text-slate-500">Belum ada penerimaan terposting.</p>
+            @endforelse
+        </div>
+
+        <div class="space-y-1">
+            <p class="text-xs font-medium text-slate-500">Pengeluaran per tujuan</p>
+            @forelse ($recaps['destinations'] as $row)
+                <div wire:key="recap-destination-{{ $row['label'] }}" class="flex items-center justify-between gap-2 rounded-lg bg-slate-50 p-2 text-sm">
+                    <span class="min-w-0 flex-1 truncate text-slate-700">{{ $row['label'] }}</span>
+                    <span class="shrink-0 text-xs text-slate-500">{{ $row['documents'] }} dok</span>
+                    <span class="shrink-0 font-semibold tabular-nums text-slate-900">{{ $row['quantity'] }}</span>
+                </div>
+            @empty
+                <p class="text-xs text-slate-500">Belum ada pengeluaran terposting.</p>
+            @endforelse
+        </div>
+
+        <button type="button" wire:click="exportDocumentRecap" class="w-full rounded-lg bg-slate-100 py-2.5 text-sm font-semibold text-slate-700">
+            Unduh Rekap CSV
+        </button>
+    </section>
 
     <section class="space-y-3 rounded-xl bg-white p-4 shadow-sm">
         <h2 class="text-sm font-semibold">Kartu stok</h2>

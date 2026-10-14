@@ -63,6 +63,7 @@ Kriteria selesai: AAB release tertandatangan dan lolos uji perangkat.
 - ~~Laporan periodik kartu stok (stok awal–akhir)~~ (selesai).
 - ~~Notifikasi/rekomendasi restock (target 2x minimum, ekspor CSV, draft penerimaan otomatis)~~ (selesai).
 - ~~Kelola supplier (CRUD + arsip, dipakai dokumen penerimaan)~~ (selesai).
+- ~~Rekap dokumen per supplier & per tujuan pengeluaran (halaman Laporan + CSV)~~ (selesai).
 - Multi-gudang (`warehouse_id`) — ditunda (butuh keputusan produk).
 - Sinkronisasi multi-perangkat/server (butuh desain konflik & backend) — ditunda.
 

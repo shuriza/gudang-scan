@@ -36,7 +36,7 @@ Aplikasi inventaris gudang berbasis scan barcode untuk perangkat Android. Dibang
 - **Opname** hitung fisik resumable, bisa dibatasi per lokasi dan dipercepat dengan scan barcode; item yang belum dihitung tidak boleh difinalisasi.
 - **Alert & restock** stok menipis otomatis (satu alert terbuka per produk) plus rekomendasi restock: ekspor CSV dan buat draft penerimaan sekali klik.
 - **Operator & audit trail**: login PIN, peran admin/operator, dan pencatatan operator di setiap mutasi, dokumen, dan opname.
-- **Laporan** stok per satuan, stok menipis, kartu stok per produk (stok awal–akhir), dan ekspor mutasi CSV.
+- **Laporan** stok per satuan, stok menipis, kartu stok per produk (stok awal–akhir), rekap dokumen terposting per supplier/tujuan, dan ekspor CSV.
 - **Backup & restore** SQLite dengan verifikasi checksum SHA-256, daftar backup, backup otomatis berkala, dan impor/ekspor master data CSV.
 
 Semua mutasi stok bersifat atomik (row lock di dalam transaksi) sehingga aman dari lost update. Lihat `docs/OPERATIONS.md` untuk alur operator, `docs/RELEASE.md` untuk rilis Android, dan `docs/ROADMAP.md` untuk rencana pengembangan.

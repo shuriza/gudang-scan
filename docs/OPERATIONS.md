@@ -7,7 +7,7 @@
 2. Gunakan **Scan** untuk mutasi satuan. Produk arsip harus diaktifkan dulu. Scanner HID/Bluetooth yang terhubung langsung mengirim barcode tanpa mengetik manual.
 3. Gunakan **Dokumen** untuk penerimaan atau pengeluaran multi-item. Pilih supplier untuk penerimaan (kelola di menu **Supplier**). Draft dapat diubah: scan barcode untuk menambah item, ubah jumlah, atau hapus item. Posting bersifat atomik.
 4. Gunakan **Opname** untuk hitung fisik. Pilih satu lokasi untuk opname sebagian. Saat sesi draft, pindai barcode produk untuk menambah hitungan satu per satu. Item yang belum dihitung tidak boleh difinalisasi.
-5. Gunakan **Laporan** untuk melihat stok menipis, kartu stok per produk, dan mengunduh CSV mutasi.
+5. Gunakan **Laporan** untuk melihat stok menipis, kartu stok per produk, rekap dokumen terposting per supplier/tujuan, dan mengunduh CSV.
 6. Gunakan **Alert** untuk melihat stok menipis, rekomendasi restock, dan membuat draft penerimaan otomatis (target dua kali batas minimum).
 7. Gunakan **Setelan** untuk backup, restore, mengelola operator, serta impor/ekspor master data. Restore menolak file dengan checksum rusak.
 
