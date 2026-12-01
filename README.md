@@ -4,27 +4,33 @@ Aplikasi inventaris gudang berbasis scan barcode untuk perangkat Android. Dibang
 
 ## Tangkapan Layar
 
-<p align="center">
-  <img src="docs/screenshots/01-login.png" width="24%" alt="Pilih operator + PIN" />
-  <img src="docs/screenshots/02-dashboard.png" width="24%" alt="Dashboard Ringkas" />
-  <img src="docs/screenshots/03-scan.png" width="24%" alt="Scan barcode" />
-  <img src="docs/screenshots/04-produk.png" width="24%" alt="Master produk" />
-</p>
-<p align="center">
-  <img src="docs/screenshots/12-detail-produk.png" width="24%" alt="Detail produk & riwayatnya" />
-  <img src="docs/screenshots/07-dokumen.png" width="24%" alt="Dokumen penerimaan/pengeluaran" />
-  <img src="docs/screenshots/08-opname.png" width="24%" alt="Opname hitung fisik" />
-  <img src="docs/screenshots/10-alert.png" width="24%" alt="Alert & rekomendasi restock" />
-</p>
-<p align="center">
-  <img src="docs/screenshots/05-riwayat.png" width="24%" alt="Riwayat mutasi" />
-  <img src="docs/screenshots/09-laporan.png" width="24%" alt="Laporan & kartu stok" />
-  <img src="docs/screenshots/06-lokasi.png" width="24%" alt="Lokasi gudang" />
-  <img src="docs/screenshots/13-supplier.png" width="24%" alt="Supplier" />
-  <img src="docs/screenshots/11-setelan.png" width="24%" alt="Setelan, operator, dan backup" />
-</p>
+Tangkapan layar Gudang Scan dari aplikasi yang berjalan pada viewport ponsel 390 × 844. Klik gambar untuk melihat ukuran penuh.
 
-<sub>Semua tangkapan layar diambil dari aplikasi yang berjalan (viewport ponsel 390×844). Lihat `docs/screenshots/` untuk indeks lengkap.</sub>
+**Akses & pemindaian**
+
+| Login operator | Dashboard | Scan barcode |
+| :---: | :---: | :---: |
+| [![Pilih operator dan masukkan PIN](docs/screenshots/01-login.png)](docs/screenshots/01-login.png) | [![Dashboard ringkasan inventaris](docs/screenshots/02-dashboard.png)](docs/screenshots/02-dashboard.png) | [![Layar pemindaian barcode](docs/screenshots/03-scan.png)](docs/screenshots/03-scan.png) |
+
+**Produk & stok**
+
+| Daftar produk | Detail produk | Riwayat mutasi | Peringatan stok |
+| :---: | :---: | :---: | :---: |
+| [![Daftar master produk](docs/screenshots/04-produk.png)](docs/screenshots/04-produk.png) | [![Detail produk dan riwayatnya](docs/screenshots/12-detail-produk.png)](docs/screenshots/12-detail-produk.png) | [![Riwayat mutasi stok](docs/screenshots/05-riwayat.png)](docs/screenshots/05-riwayat.png) | [![Peringatan stok menipis dan rekomendasi restock](docs/screenshots/10-alert.png)](docs/screenshots/10-alert.png) |
+
+**Operasional gudang**
+
+| Dokumen | Opname | Laporan |
+| :---: | :---: | :---: |
+| [![Dokumen penerimaan dan pengeluaran](docs/screenshots/07-dokumen.png)](docs/screenshots/07-dokumen.png) | [![Opname hitung fisik](docs/screenshots/08-opname.png)](docs/screenshots/08-opname.png) | [![Laporan inventaris dan kartu stok](docs/screenshots/09-laporan.png)](docs/screenshots/09-laporan.png) |
+
+**Data master & setelan**
+
+| Lokasi | Supplier | Setelan |
+| :---: | :---: | :---: |
+| [![Daftar lokasi gudang](docs/screenshots/06-lokasi.png)](docs/screenshots/06-lokasi.png) | [![Daftar supplier](docs/screenshots/13-supplier.png)](docs/screenshots/13-supplier.png) | [![Setelan operator dan backup](docs/screenshots/11-setelan.png)](docs/screenshots/11-setelan.png) |
+
+[Lihat indeks tangkapan layar](docs/screenshots/README.md).
 
 ## Fitur
 
